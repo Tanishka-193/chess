@@ -1,17 +1,9 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Chess Game</title>
-
-<h1>My Chess Game</h1>
-<p id="status"></p>
-<div id="board"></div>
-<p>
-  <button id="theme">Light / Dark</button>
-  <button id="colors">Green / White board</button>
-  <button id="undo">Undo</button>
-  <button id="reset">New game</button>
-</p>
-
 <style>
   body {
     --bg: #f7f7f5; --text: #111;
@@ -22,9 +14,7 @@
   }
   body.night { --bg: #0b0d0c; --text: #f2f2f2; --light: #9fb5a8; --dark: #143d2f; }
   body.mono  { --light: #f4f4f4; --dark: #3a3a3a; }
-
   button { padding: 8px 14px; margin: 2px; cursor: pointer; }
-
   #board {
     display: grid;
     grid-template-columns: repeat(8, min(11vw, 60px));
@@ -42,10 +32,22 @@
   .w { color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
   .b { color: #000; text-shadow: 0 0 3px #fff; }
 </style>
+</head>
+<body>
+
+<h1>My Chess Game v2</h1>
+<p id="status">Loading... if this stays, check your internet.</p>
+<div id="board"></div>
+<p>
+  <button id="theme">Light / Dark</button>
+  <button id="colors">Green / White board</button>
+  <button id="undo">Undo</button>
+  <button id="reset">New game</button>
+</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
-  const game = new Chess();   // knows all the chess rules
+  const game = new Chess();
   const board = document.getElementById('board');
   const icons = { p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚' };
   let selected = null;
@@ -58,7 +60,7 @@
 
     for (let row = 0; row < 8; row++) {
       for (let col = 0; col < 8; col++) {
-        const name = 'abcdefgh'[col] + (8 - row);   // e.g. "e2"
+        const name = 'abcdefgh'[col] + (8 - row);
         const square = document.createElement('div');
         square.className = (row + col) % 2 === 0 ? 'light' : 'dark';
         if (name === selected) square.classList.add('selected');
@@ -79,6 +81,9 @@
   }
 
   function click(name) {
-    // try to move; a pawn reaching the end becomes a queen
     const moved = selected && game.move({ from: selected, to: name, promotion: 'q' });
-    if
+    if (moved) {
+      selected = null;
+    } else {
+      const piece = game.get(name);
+      selected = piece && piece.color === game.turn()
