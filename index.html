@@ -1,24 +1,84 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Chess Game</title>
+
 <h1>My Chess Game</h1>
+<p id="status"></p>
 <div id="board"></div>
+<p>
+  <button id="theme">Light / Dark</button>
+  <button id="colors">Green / White board</button>
+  <button id="undo">Undo</button>
+  <button id="reset">New game</button>
+</p>
 
 <style>
+  body {
+    --bg: #f7f7f5; --text: #111;
+    --light: #e9ede7; --dark: #1f5c46;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  body.night { --bg: #0b0d0c; --text: #f2f2f2; --light: #9fb5a8; --dark: #143d2f; }
+  body.mono  { --light: #f4f4f4; --dark: #3a3a3a; }
+
+  button { padding: 8px 14px; margin: 2px; cursor: pointer; }
+
   #board {
     display: grid;
-    grid-template-columns: repeat(8, 50px);
-    grid-auto-rows: 50px;
+    grid-template-columns: repeat(8, min(11vw, 60px));
+    grid-auto-rows: min(11vw, 60px);
+    border: 4px solid #111;
   }
-  .light { background: #e8eef7; }
-  .dark  { background: #6c8ebf; }
+  #board div {
+    display: flex; align-items: center; justify-content: center;
+    font-size: min(8vw, 44px); cursor: pointer;
+  }
+  #board .light { background: var(--light); }
+  #board .dark  { background: var(--dark); }
+  #board .selected { box-shadow: inset 0 0 0 4px gold; }
+  #board .target   { box-shadow: inset 0 0 0 4px #4ade80; }
+  .w { color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  .b { color: #000; text-shadow: 0 0 3px #fff; }
 </style>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
+  const game = new Chess();   // knows all the chess rules
   const board = document.getElementById('board');
+  const icons = { p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚' };
+  let selected = null;
 
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const square = document.createElement('div');
-      square.className = (row + col) % 2 === 0 ? 'light' : 'dark';
-      board.appendChild(square);
+  function draw() {
+    board.innerHTML = '';
+    const targets = selected
+      ? game.moves({ square: selected, verbose: true }).map(m => m.to)
+      : [];
+
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 8; col++) {
+        const name = 'abcdefgh'[col] + (8 - row);   // e.g. "e2"
+        const square = document.createElement('div');
+        square.className = (row + col) % 2 === 0 ? 'light' : 'dark';
+        if (name === selected) square.classList.add('selected');
+        if (targets.includes(name)) square.classList.add('target');
+
+        const piece = game.get(name);
+        if (piece) {
+          const span = document.createElement('span');
+          span.textContent = icons[piece.type] + '\uFE0E';
+          span.className = piece.color;
+          square.appendChild(span);
+        }
+        square.onclick = () => click(name);
+        board.appendChild(square);
+      }
     }
+    showStatus();
   }
-</script>
+
+  function click(name) {
+    // try to move; a pawn reaching the end becomes a queen
+    const moved = selected && game.move({ from: selected, to: name, promotion: 'q' });
+    if
