@@ -1,1 +1,24 @@
-i 
+<h1>My Chess Game</h1>
+<div id="board"></div>
+
+<style>
+  #board {
+    display: grid;
+    grid-template-columns: repeat(8, 50px);
+    grid-auto-rows: 50px;
+  }
+  .light { background: #e8eef7; }
+  .dark  { background: #6c8ebf; }
+</style>
+
+<script>
+  const board = document.getElementById('board');
+
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const square = document.createElement('div');
+      square.className = (row + col) % 2 === 0 ? 'light' : 'dark';
+      board.appendChild(square);
+    }
+  }
+</script>
